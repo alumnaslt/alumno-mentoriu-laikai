@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mentoriaus laikų forma</title>
+    <style>
+      :root {
+        --bg: #f5f1e8;
+        --card: rgba(255, 255, 255, 0.92);
+        --line: #e6dccb;
+        --text: #1f2937;
+        --muted: #6b7280;
+        --brand: #1f2937;
+        --brand-soft: #f7ecda;
+        --accent: #7c531d;
+        --slot: #f8fbff;
+        --slot-line: rgba(18, 63, 121, 0.16);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        color: var(--text);
+        font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background:
+          radial-gradient(circle at top left, rgba(255, 255, 255, 0.8), transparent 28%),
+          linear-gradient(180deg, #f7f2e8 0%, #eef1f5 100%);
+      }
+
+      .shell {
+        width: min(calc(100% - 32px), 1240px);
+        margin: 0 auto;
+        padding: 28px 0 48px;
+        display: grid;
+        grid-template-columns: 320px minmax(0, 1fr);
+        gap: 18px;
+      }
+
+      .panel {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 28px;
+        box-shadow: 0 20px 45px rgba(16, 40, 69, 0.08);
+      }
+
+      .sidebar,
+      .main {
+        padding: 24px;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.15rem;
+        padding: 0 0.9rem;
+        border-radius: 999px;
+        color: var(--accent);
+        background: var(--brand-soft);
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2 {
+        margin: 0;
+        color: var(--text);
+        font-family: "Sora", "Plus Jakarta Sans", sans-serif;
+        letter-spacing: -0.04em;
+      }
+
+      h1 {
+        margin-top: 1rem;
+        font-size: clamp(2.1rem, 2.4vw, 3rem);
+        line-height: 1.02;
+      }
+
+      h2 {
+        font-size: 1.18rem;
+        margin-bottom: 0.9rem;
+      }
+
+      p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.65;
+      }
+
+      .meta {
+        display: grid;
+        gap: 12px;
+        margin-top: 1.4rem;
+      }
+
+      .meta-box,
+      .summary-card {
+        background: #fff;
+        border: 1px solid rgba(16, 40, 69, 0.08);
+        border-radius: 20px;
+        padding: 16px;
+      }
+
+      .meta-box strong,
+      label span {
+        display: block;
+        margin-bottom: 0.45rem;
+        color: var(--muted);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .meta-box div {
+        color: var(--text);
+        font-size: 1rem;
+        font-weight: 700;
+      }
+
+      .help {
+        margin-top: 1rem;
+        padding: 1rem;
+        border-radius: 18px;
+        border: 1px dashed #d7c3a1;
+        color: var(--accent);
+        background: #fff8ee;
+      }
+
+      .toolbar {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+      }
+
+      .segmented {
+        display: inline-flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .segmented button,
+      .button {
+        min-height: 2.85rem;
+        padding: 0 1rem;
+        border-radius: 999px;
+        border: 1px solid rgba(16, 40, 69, 0.12);
+        background: #fff;
+        color: var(--text);
+        font-size: 0.92rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .segmented button.active,
+      .button-primary,
+      .slot-button.selected {
+        color: #fff;
+        background: var(--brand);
+        border-color: var(--brand);
+      }
+
+      .status {
+        min-height: 1.5rem;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .status.success {
+        color: #0f766e;
+      }
+
+      .status.error {
+        color: #b42318;
+      }
+
+      .config-card {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .field-card {
+        background: #fff;
+        border: 1px solid rgba(16, 40, 69, 0.08);
+        border-radius: 20px;
+        padding: 16px;
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        border: 1px solid rgba(16, 40, 69, 0.14);
+        border-radius: 14px;
+        padding: 12px 14px;
+        font: inherit;
+        color: var(--text);
+        background: #fff;
+      }
+
+      textarea {
+        min-height: 110px;
+        resize: vertical;
+      }
+
+      .days-grid {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      }
+
+      .day-card {
+        background: #fffdfa;
+        border: 1px solid rgba(16, 40, 69, 0.08);
+        border-radius: 22px;
+        padding: 16px;
+      }
+
+      .day-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: baseline;
+        margin-bottom: 12px;
+      }
+
+      .day-head strong {
+        font-size: 1rem;
+        text-transform: capitalize;
+      }
+
+      .day-head span {
+        color: var(--muted);
+        font-size: 0.88rem;
+        font-weight: 700;
+      }
+
+      .slots {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .slot-button {
+        min-height: 2.8rem;
+        padding: 0 0.85rem;
+        border-radius: 999px;
+        border: 1px solid var(--slot-line);
+        background: var(--slot);
+        color: #123f79;
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .summary {
+        margin-top: 18px;
+        display: grid;
+        gap: 16px;
+        grid-template-columns: 1.1fr 0.9fr;
+      }
+
+      .picked {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .picked span {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.3rem;
+        padding: 0 0.85rem;
+        border-radius: 999px;
+        background: #eef3f8;
+        color: var(--text);
+        font-size: 0.86rem;
+        font-weight: 700;
+      }
+
+      .footer {
+        margin-top: 18px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .button:disabled {
+        cursor: progress;
+        opacity: 0.65;
+      }
+
+      .button-primary {
+        box-shadow: 0 14px 30px rgba(16, 40, 69, 0.12);
+      }
+
+      .button-secondary {
+        background: #fff;
+      }
+
+      @media (max-width: 980px) {
+        .shell {
+          grid-template-columns: 1fr;
+        }
+
+        .summary,
+        .config-card {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .success-shell {
+        min-height: 100vh;
+        display: none;
+        place-items: center;
+        padding: 24px;
+      }
+
+      .success-card {
+        width: min(100%, 680px);
+        padding: 36px;
+        text-align: center;
+      }
+
+      .success-icon {
+        width: 74px;
+        height: 74px;
+        margin: 0 auto 20px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        background: #0f766e;
+        font-size: 2.1rem;
+        font-weight: 800;
+      }
+
+      .success-card h1 {
+        margin-top: 0;
+      }
+
+      .success-card p {
+        margin-top: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell" id="form-shell">
+      <aside class="panel sidebar">
+        <span class="pill">ALUMNAS mentoriui</span>
+        <h1>Pažymėk savo laisvus laikus</h1>
+        <p>
+          Paspausk ant laikų, kada gali konsultuoti. Mentorius pats nieko neprogramuoja, tik greitai sužymi.
+        </p>
+
+        <div class="meta">
+          <div class="meta-box">
+            <strong>Darbo dienomis</strong>
+            <div>16:00-22:00 kas 30 min.</div>
+          </div>
+          <div class="meta-box">
+            <strong>Savaitgaliais</strong>
+            <div>08:00-22:00 kas 1 val.</div>
+          </div>
+          <div class="meta-box">
+            <strong>Kur nueina duomenys</strong>
+            <div>Į vieną tavo Google Sheet</div>
+          </div>
+        </div>
+
+        <div class="help">
+          Jei apsigalvoji, paspausk tą patį laiką dar kartą ir jis dings. Viskas prasideda tuščia.
+        </div>
+      </aside>
+
+      <section class="panel main">
+        <div class="toolbar">
+          <div class="segmented" id="period-switch">
+            <button class="active" data-period="week" type="button">2 savaitės</button>
+            <button data-period="month" type="button">30 dienų</button>
+          </div>
+          <div class="status" id="status"></div>
+        </div>
+
+        <div class="config-card">
+          <div class="field-card">
+            <label>
+              <span>Mentoriaus vardas</span>
+              <input id="mentor-name" placeholder="Pvz. Matas" />
+            </label>
+          </div>
+
+          <div class="field-card">
+            <label>
+              <span>Studijų programa</span>
+              <input id="study-program" placeholder="Pvz. Finansai" />
+            </label>
+          </div>
+
+          <div class="field-card">
+            <label>
+              <span>Universitetas</span>
+              <input id="university" placeholder="Pvz. KTU" />
+            </label>
+          </div>
+        </div>
+
+        <div class="days-grid" id="days-grid"></div>
+
+        <div class="summary">
+          <div class="summary-card">
+            <h2>Pažymėti laikai</h2>
+            <div class="picked" id="picked-slots"></div>
+          </div>
+
+          <div class="summary-card">
+            <h2>Pastabos</h2>
+            <textarea id="notes" placeholder="Jei nori, čia gali parašyti papildomą pastabą."></textarea>
+          </div>
+        </div>
+
+        <div class="footer">
+          <button class="button button-secondary" id="clear-selected" type="button">Išvalyti</button>
+          <button class="button button-primary" id="save-form" type="button">Siųsti laikus</button>
+        </div>
+      </section>
+    </main>
+
+    <main class="success-shell" id="success-shell">
+      <section class="panel success-card">
+        <div class="success-icon">✓</div>
+        <span class="pill">Laikai gauti</span>
+        <h1>Viskas, tavo laikai išsiųsti</h1>
+        <p>
+          Ačiū, kad užpildei. Tavo pasirinkti laikai išsaugoti ir jau matomi bendroje ALUMNAS suvestinėje.
+        </p>
+        <p id="success-summary"></p>
+      </section>
+    </main>
+
+    <script>
+      const periodSwitch = document.getElementById("period-switch");
+      const daysGrid = document.getElementById("days-grid");
+      const pickedSlots = document.getElementById("picked-slots");
+      const clearSelected = document.getElementById("clear-selected");
+      const saveForm = document.getElementById("save-form");
+      const status = document.getElementById("status");
+      const mentorNameInput = document.getElementById("mentor-name");
+      const studyProgramInput = document.getElementById("study-program");
+      const universityInput = document.getElementById("university");
+      const notesInput = document.getElementById("notes");
+      const formShell = document.getElementById("form-shell");
+      const successShell = document.getElementById("success-shell");
+      const successSummary = document.getElementById("success-summary");
+      const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz05GgemhZv2XLKz70Tx8q-lkKSic9t1kH4YHqwOVabMEtEEcSHtltNc4XdC8D2GYe1/exec";
+
+      const query = new URLSearchParams(window.location.search);
+      mentorNameInput.value = query.get("mentorName") || "";
+      studyProgramInput.value = query.get("studyProgram") || "";
+      universityInput.value = query.get("university") || "";
+
+      let activePeriod = "week";
+      let selected = new Map();
+
+      function formatDate(date) {
+        return date.toISOString().slice(0, 10);
+      }
+
+      function dateLabel(dateString) {
+        return new Intl.DateTimeFormat("lt-LT", {
+          weekday: "long",
+          month: "long",
+          day: "numeric"
+        }).format(new Date(`${dateString}T12:00:00`));
+      }
+
+      function shortLabel(dateString) {
+        return new Intl.DateTimeFormat("lt-LT", {
+          month: "2-digit",
+          day: "2-digit"
+        }).format(new Date(`${dateString}T12:00:00`));
+      }
+
+      function getTimesForDate(date) {
+        const day = date.getDay();
+        const times = [];
+
+        if (day === 0 || day === 6) {
+          for (let hour = 8; hour <= 22; hour += 1) {
+            times.push(`${String(hour).padStart(2, "0")}:00`);
+          }
+          return times;
+        }
+
+        for (let hour = 16; hour <= 21; hour += 1) {
+          times.push(`${String(hour).padStart(2, "0")}:00`);
+          times.push(`${String(hour).padStart(2, "0")}:30`);
+        }
+
+        times.push("22:00");
+        return times;
+      }
+
+      function buildDates(period) {
+        const totalDays = period === "month" ? 30 : 14;
+        const dates = [];
+        const start = new Date();
+        start.setHours(12, 0, 0, 0);
+
+        for (let offset = 0; offset < totalDays; offset += 1) {
+          const date = new Date(start);
+          date.setDate(start.getDate() + offset);
+          dates.push({
+            date: formatDate(date),
+            times: getTimesForDate(date)
+          });
+        }
+
+        return dates;
+      }
+
+      function slotKey(date, time) {
+        return `${date}__${time}`;
+      }
+
+      function setStatus(message, type = "") {
+        status.textContent = message;
+        status.className = `status ${type}`.trim();
+      }
+
+      function renderPicked() {
+        pickedSlots.innerHTML = "";
+        const items = [...selected.values()].sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`, "lt"));
+
+        if (!items.length) {
+          const span = document.createElement("span");
+          span.textContent = "Kol kas nieko nepažymėta";
+          pickedSlots.appendChild(span);
+          return;
+        }
+
+        items.forEach((item) => {
+          const chip = document.createElement("span");
+          chip.textContent = `${dateLabel(item.date)} ${item.time}`;
+          pickedSlots.appendChild(chip);
+        });
+      }
+
+      function renderDays() {
+        daysGrid.innerHTML = "";
+        const dates = buildDates(activePeriod);
+
+        dates.forEach((item) => {
+          const card = document.createElement("article");
+          card.className = "day-card";
+
+          const head = document.createElement("div");
+          head.className = "day-head";
+          head.innerHTML = `<strong>${dateLabel(item.date)}</strong><span>${shortLabel(item.date)}</span>`;
+
+          const slots = document.createElement("div");
+          slots.className = "slots";
+
+          item.times.forEach((time) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "slot-button";
+            button.textContent = time;
+
+            const key = slotKey(item.date, time);
+            if (selected.has(key)) {
+              button.classList.add("selected");
+            }
+
+            button.addEventListener("click", () => {
+              if (selected.has(key)) {
+                selected.delete(key);
+                button.classList.remove("selected");
+              } else {
+                selected.set(key, { date: item.date, time });
+                button.classList.add("selected");
+              }
+              renderPicked();
+            });
+
+            slots.appendChild(button);
+          });
+
+          card.appendChild(head);
+          card.appendChild(slots);
+          daysGrid.appendChild(card);
+        });
+      }
+
+      async function submitToGoogleSheet() {
+        const mentorName = mentorNameInput.value.trim();
+        const studyProgram = studyProgramInput.value.trim();
+        const university = universityInput.value.trim();
+
+        if (!mentorName || !studyProgram || !university) {
+          throw new Error("Įrašyk vardą, studijų programą ir universitetą.");
+        }
+
+        const payload = {
+          mentorName,
+          studyProgram,
+          university,
+          period: activePeriod,
+          notes: notesInput.value.trim(),
+          submittedAt: new Date().toISOString(),
+          selectedSlots: [...selected.values()].sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`, "lt"))
+        };
+
+        const response = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const text = await response.text();
+
+        if (!response.ok) {
+          throw new Error(text || "Nepavyko nusiųsti laikų.");
+        }
+      }
+
+      periodSwitch.addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-period]");
+        if (!button) return;
+
+        [...periodSwitch.querySelectorAll("button")].forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        activePeriod = button.dataset.period;
+        renderDays();
+      });
+
+      clearSelected.addEventListener("click", () => {
+        selected = new Map();
+        renderDays();
+        renderPicked();
+      });
+
+      saveForm.addEventListener("click", async () => {
+        if (saveForm.disabled) {
+          return;
+        }
+
+        setStatus("Siunčiama...", "");
+        saveForm.disabled = true;
+        clearSelected.disabled = true;
+
+        try {
+          await submitToGoogleSheet();
+          const pickedCount = selected.size;
+          formShell.style.display = "none";
+          successShell.style.display = "grid";
+          successSummary.textContent = pickedCount
+            ? `Pateikta laikų: ${pickedCount}. Šitą langą gali uždaryti.`
+            : "Šitą langą gali uždaryti.";
+        } catch (error) {
+          setStatus(error.message, "error");
+          saveForm.disabled = false;
+          clearSelected.disabled = false;
+        }
+      });
+
+      renderDays();
+      renderPicked();
+    </script>
+  </body>
+</html>
