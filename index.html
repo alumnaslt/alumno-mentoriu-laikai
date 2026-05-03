@@ -358,22 +358,16 @@
       <aside class="panel sidebar">
         <span class="pill">ALUMNAS mentoriui</span>
         <h1>Pažymėk savo laisvus laikus</h1>
-        <p>
-          Paspausk ant laikų, kada gali konsultuoti. Mentorius pats nieko neprogramuoja, tik greitai sužymi.
-        </p>
+        <p>Paspausk ant laikų, kada gali konsultuoti.</p>
 
         <div class="meta">
           <div class="meta-box">
             <strong>Darbo dienomis</strong>
-            <div>16:00-22:00 kas 30 min.</div>
+            <div>16:00-21:00 kas 30 min.</div>
           </div>
           <div class="meta-box">
             <strong>Savaitgaliais</strong>
-            <div>08:00-22:00 kas 1 val.</div>
-          </div>
-          <div class="meta-box">
-            <strong>Kur nueina duomenys</strong>
-            <div>Į vieną tavo Google Sheet</div>
+            <div>08:00-21:00 kas 1 val.</div>
           </div>
         </div>
 
@@ -385,8 +379,8 @@
       <section class="panel main">
         <div class="toolbar">
           <div class="segmented" id="period-switch">
-            <button class="active" data-period="week" type="button">2 savaitės</button>
-            <button data-period="month" type="button">30 dienų</button>
+            <button data-period="week" type="button">Artimiausios 2 savaitės</button>
+            <button class="active" data-period="month" type="button">Šis mėnuo</button>
           </div>
           <div class="status" id="status"></div>
         </div>
@@ -468,7 +462,7 @@
       studyProgramInput.value = query.get("studyProgram") || "";
       universityInput.value = query.get("university") || "";
 
-      let activePeriod = "week";
+      let activePeriod = "month";
       let selected = new Map();
 
       function formatDate(date) {
@@ -495,7 +489,7 @@
         const times = [];
 
         if (day === 0 || day === 6) {
-          for (let hour = 8; hour <= 22; hour += 1) {
+          for (let hour = 8; hour <= 21; hour += 1) {
             times.push(`${String(hour).padStart(2, "0")}:00`);
           }
           return times;
@@ -503,20 +497,36 @@
 
         for (let hour = 16; hour <= 21; hour += 1) {
           times.push(`${String(hour).padStart(2, "0")}:00`);
-          times.push(`${String(hour).padStart(2, "0")}:30`);
+          if (hour < 21) {
+            times.push(`${String(hour).padStart(2, "0")}:30`);
+          }
         }
-
-        times.push("22:00");
         return times;
       }
 
       function buildDates(period) {
-        const totalDays = period === "month" ? 30 : 14;
         const dates = [];
         const start = new Date();
         start.setHours(12, 0, 0, 0);
+        start.setDate(start.getDate() + 1);
 
-        for (let offset = 0; offset < totalDays; offset += 1) {
+        if (period === "month") {
+          const targetMonth = start.getMonth();
+          const date = new Date(start);
+
+          while (date.getMonth() === targetMonth) {
+            dates.push({
+              date: formatDate(date),
+              times: getTimesForDate(date)
+            });
+
+            date.setDate(date.getDate() + 1);
+          }
+
+          return dates;
+        }
+
+        for (let offset = 0; offset < 14; offset += 1) {
           const date = new Date(start);
           date.setDate(start.getDate() + offset);
           dates.push({
